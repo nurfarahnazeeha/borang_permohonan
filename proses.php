@@ -41,26 +41,22 @@ setcookie("asrama", json_encode($rekod), time() + 300, "/");
 
 $conn = new mysqli("localhost", "root", "", "db_permohonan");
 
-$cek = $conn->prepare("SELECT id FROM permohonan WHERE no_matrik = ? LIMIT 1");
-$cek->bind_param("s", $no_matrik);
-$cek->execute();
-$resCek = $cek->get_result();
-
-if ($resCek && $resCek->num_rows > 0) {
-    $stmt = $conn->prepare("UPDATE permohonan SET nama = ?, no_ic = ?, no_tel = ?, jantina = ?, semester = ?, alamat = ? WHERE no_matrik = ?");
-    $stmt->bind_param("sssssss", $nama, $no_ic, $no_tel, $jantina, $semester, $alamat, $no_matrik);
+$cek = $conn->query("SELECT id FROM permohonan ORDER BY id ASC LIMIT 1");
+if ($cek && ($row = $cek->fetch_assoc())) {
+    $idRekod = (int)$row['id'];
+    $stmt = $conn->prepare("UPDATE permohonan SET nama = ?, no_matrik = ?, no_ic = ?, no_tel = ?, jantina = ?, semester = ?, alamat = ? WHERE id = ?");
+    $stmt->bind_param("sssssssi", $nama, $no_matrik, $no_ic, $no_tel, $jantina, $semester, $alamat, $idRekod);
     $stmt->execute();
     $stmt->close();
-    $mesej = "Rekod sedia ada berjaya dikemas kini (UPDATE) ke Session, Cookies dan MySQL!";
+    $mesej = "Rekod berjaya dikemas kini (UPDATE) ke Session, Cookies dan MySQL!";
 } else {
     $stmt = $conn->prepare("INSERT INTO permohonan (nama, no_matrik, no_ic, no_tel, jantina, semester, alamat) VALUES (?, ?, ?, ?, ?, ?, ?)");
     $stmt->bind_param("sssssss", $nama, $no_matrik, $no_ic, $no_tel, $jantina, $semester, $alamat);
     $stmt->execute();
     $stmt->close();
-    $mesej = "Permohonan baharu berjaya disimpan (INSERT) ke Session, Cookies dan MySQL!";
+    $mesej = "Rekod berjaya disimpan (INSERT) ke Session, Cookies dan MySQL!";
 }
 
-$cek->close();
 $conn->close();
 
 header("Location: index.php?sumber=session&status=" . urlencode($mesej));

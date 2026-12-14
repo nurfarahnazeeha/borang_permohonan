@@ -31,15 +31,12 @@ if ($sumber == 'ralat' && isset($_SESSION['form_errors'])) {
         $data = array_merge($data, $_SESSION['form_old']);
     }
     unset($_SESSION['form_errors'], $_SESSION['form_old']);
-    $sumber = 'input semasa';
-} elseif ($sumber == 'kosong') {
-    // Biarkan $data kosong
 } elseif ($sumber == 'session' && isset($_SESSION['asrama'])) {
     $data = array_merge($data, $_SESSION['asrama']);
 } elseif ($sumber == 'cookies' && isset($_COOKIE['asrama'])) {
     $data = array_merge($data, json_decode($_COOKIE['asrama'], true) ?? []);
 } elseif ($sumber == 'mysql') {
-    $res = $conn->query("SELECT * FROM permohonan ORDER BY id DESC LIMIT 1");
+    $res = $conn->query("SELECT * FROM permohonan ORDER BY id ASC LIMIT 1");
     if ($res && ($row = $res->fetch_assoc())) {
         $data = array_merge($data, $row);
     }
